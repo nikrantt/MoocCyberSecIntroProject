@@ -1,0 +1,60 @@
+LINK: https://github.com/nikrantt/MoocCyberSecIntroProject/tree/main/blogsite
+Install cryptography with: [python -m pip install cryptography]
+
+FLAW 1:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L70
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L93
+Broken Access Control -- "Bypassing access control checks by modifying the URL" -- https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+This vulnerability occurs because a user can access the editor for another user's blog by typing "edit" at the end of the url for viewing said blog. A user can also view a blog marked "private" by another user by adding "edit" to the url. This has the potential to cause sensitive information to make it's way to unauthorized and possibly malicious parties.
+FIX 1:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L71
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L94
+Just hiding the edit button from unauthorized users is not enough. This flaw is fixed by checking that the person accessing the editor is the owner of the blog on the server side before loading the page. In the case of private blogs "private"-status is also checked and if true, only shown to the blog's owner. This makes sure unauthorized users are rejected even if they were to know the exact url. In my project a 404 error is raised when trying to edit another user's blog, or view another user's private blog.
+
+FLAW 2:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L85
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L98
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L103
+Cryptographic Failures -- "encrypt all sensitive data at rest." -- https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/
+Anyone with access to the db can see all blog notes that are supposed to be private, which means the notes' confidentiality is entirely dependent on the dabatase's security. If an attacker were to gain access to the database, they could immediately read every user's private notes.
+FIX 2:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L86
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L99
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/views.py#L103
+This is fixed by encrypting the notes when saving and decrypting when viewing. Here, fernet encryption from the cryptography library was used. Do note that the hardcoded encryption key is another flaw in itself, but for the sake of demonstration it was done like this. In a production environment the key should be hangled through environment variables or a dedicated secrets management service.
+
+FLAW 3:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/utility.py#L20
+Injection -- "Dynamic queries or non-parameterized calls without context-aware escaping are used directly in the interpreter." -- https://top10.owasp.org/2025/A05_2025-Injection/
+Blogs marked private show up in the search results when the search term is for example "' OR 1=1 --". The "testiblogi3" blog seen in flaw-3-before-2.png is marked private. This vulnerability exists, because input from users is directly inserted into an SQL query. The search function should return only public blogs matching the search term. However, by searching with SQL syntax, an attacker can change the meaning of the query.
+FIX 3:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/71b1c5eeef956e241868a8428b5a434e444bd740/blogsite/blogs/utility.py#L21
+This is fixed by using a parameterized query, ensuring that the search term is treated as just a search term and not executable SQL. This can bee seen in flaw-3-after-2.png. This way all special characters and wording that might be interpreted as SQL syntax are interpreted as just a search term rather than SQL instructions.
+
+FLAW 4:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L14
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L27
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L41
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L45
+Authentication Failures -- "Permits brute force or other automated, scripted attacks that are not quickly blocked." -- https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+The login form can be brute forced with no pushback. Username-password combination can be tried any amount of times. This makes the login vulnerable to automated password guessing attacks, especially when a user has a weak or common password. Successfully guessing a password gives the attacker access to the victim's account and possible private information.
+FIX 4:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L14
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L27
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L41
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L45
+Maximum number of attempts and lockout time are introduced. When maximum tries are exceeded, that username cannot be tried again until lockout time has elapsed. In my project I used 3 attempts and 30sec. 30sec is too low, but for the sake of demonstration it will suffice. Limiting login attempts makes automated attacks more difficult by reducing the number of passwords that can be tried in a given time. However, this solution also introduces a new kind of vulnerability, in denial of service attacks. An attacker could repeatedly lock an account to prevent it's actual owner from accessing it. In production maybe an IP-based limit would be more appropriate.
+
+FLAW 5:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L12
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L33
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L46
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/_blogsite/settings.py#L130
+Security Logging And Alerting Failures -- "Auditable events, such as logins, failed logins, and high-value transactions, are not logged or logged inconsistently (for instance, only logging successful logins, but not failed attempts)." -- https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/
+Raised errors (flaw-5-before-1.png, flaw-5-before-2.png) are not saved anywhere, they are only shown to the user when needed. Without persistent logging, suspicious activity may go completely unnoticed by the application's administrators. For example, repeated failed login attempts might be an indication of automated password guessing attacks. If these raised error are not recorded, it is difficult to notice and identify ongoing attacks or look into past security incidents afterwards. This also makes it difficult to know when an attack happened and which accounts may have been targeted.
+FIX 5:
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L12
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L33
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/blogs/views.py#L46
+https://github.com/nikrantt/MoocCyberSecIntroProject/blob/5fff06411f3a7840a1f41ec175ed46dbff924101/blogsite/_blogsite/settings.py#L130
+Logging is introduced. Raised errors are saved to security.log as seen in flaw-5-after-1.png. Recording these errors makes it possible to check them for suspicious activity even after some time. However just logging the events isn't enough to notify administrators and prevent attacks. Administrators should be automatically alerted when suspicious activity occurs.

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+    <head lang="en">
+        <meta charset="UTF-8" />
+        <title>Blogs - Edit</title>
+    </head>
+    <body>
+        <input type="button" value="Logout" onclick="window.location.href='/accounts/logout/'" />
+        <input type="button" value="Back" onclick="window.location.href='/'" />
+
+        <h2>BlogSite</h2>
+
+        <h3>Edit Blog</h3>
+        <form action="{% if blog %}{% url 'blogs:postedit' blog.id %}{% else %}{% url 'blogs:postnew' %}{% endif %}" method="POST">
+            {% csrf_token %}
+            Title: <input type="text" name="title" value="{{ blog.title }}"/></br>
+            Private: <input type="checkbox" name="is_private" {% if blog.is_private %}checked{% endif %}/></br></br>
+            Content: </br>
+            <textarea name="content" rows="10" cols="60">{{ blog.content }}</textarea></br></br>
+            Notes: </br>
+            <textarea name="notes" rows="10" cols="60">{{ blog.notes }}</textarea></br></br>
+            <input type="submit">
+        </form>
+    </body>
+</html>

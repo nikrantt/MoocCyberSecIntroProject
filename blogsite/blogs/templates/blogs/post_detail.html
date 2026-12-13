@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+    <head lang="en">
+        <meta charset="UTF-8" />
+        <title>Blogs - Detail</title>
+    </head>
+    <body>
+        <input type="button" value="Logout" onclick="window.location.href='/accounts/logout/'" />
+        <input type="button" value="Back" onclick="window.location.href='/'" />
+
+        <h2>BlogSite</h2>
+
+        <h3>{{ blog.title }} -- {{ blog.pub_date }} -- {{ blog.owner.username }}</h3>
+		
+        {{ blog.content }}
+    </body>
+</html>

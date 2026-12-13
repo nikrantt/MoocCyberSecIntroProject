@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+    <head lang="en">
+        <meta charset="UTF-8" />
+        <title>Blogs - Home</title>
+    </head>
+    <body>
+        <input type="button" value="Logout" onclick="window.location.href='/accounts/logout/'" />
+
+        <h2>BlogSite</h2>
+
+		<form action="{% url 'blogs:postnew' %}" method="GET">
+			<button type="submit">New Blog</button>
+		</form>
+
+		<h3>My Blogs</h3>
+		{% if own_blog_list %}
+			<ul>
+			{% for blog in own_blog_list %}
+				<li><a href="{% url 'blogs:postdetail' blog.id %}">{{ blog.title }}</a><a href="{% url 'blogs:postedit' blog.id %}"> (Edit)</a></li>
+			{% endfor %}
+			</ul>
+		{% else %}
+			<p>No blogs are available.</p>
+		{% endif %}
+
+        <h3>Latest Blogs</h3>
+        <form method="GET">
+            <input type="text" name="search" value="{{ request.GET.search }}">
+            <button type="submit">Search</button>
+        </form>
+		{% if public_blog_list %}
+			<ul>
+			{% for blog in public_blog_list %}
+				<li><a href="{% url 'blogs:postdetail' blog.id %}">{{ blog.title }}</a></li>
+			{% endfor %}
+			</ul>
+		{% else %}
+			<p>No blogs are available.</p>
+		{% endif %}
+    </body>
+</html>

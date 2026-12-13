@@ -1,6 +1,4 @@
-import sqlite3
 from cryptography.fernet import Fernet
-from requests import request
 from .models import Blog
 
 # ATTENTION: This key is hardcoded for demonstration purposes only.

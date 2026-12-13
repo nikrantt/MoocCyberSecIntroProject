@@ -11,7 +11,7 @@ import logging
 
 # Security Logging And Alerting Failuers - FIX: logger = logging.getLogger('security')
 
-# Auhtentication Failures - FIX:
+# Authentication Failures - FIX:
 # MAX_ATTEMPTS = 3
 # LOCKOUT_TIME = 30  # In seconds. Short for demonstration purposes, should be longer in production.
 
@@ -24,7 +24,7 @@ def loginView(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
 
-        # Auhtentication Failures - FIX:
+        # Authentication Failures - FIX:
         # cache_key = f"login_attempts:{username}"
         # attempts = cache.get(cache_key, 0)
 
@@ -38,11 +38,11 @@ def loginView(request):
         # Successful login
         if user is not None:
             login(request, user)
-            # Auhtentication Failures - FIX: cache.delete(cache_key)
+            # Authentication Failures - FIX: cache.delete(cache_key)
             return redirect('/')
         
         # Failed login
-        # Auhtentication Failures - FIX: cache.set(cache_key, attempts + 1, timeout=LOCKOUT_TIME)
+        # Authentication Failures - FIX: cache.set(cache_key, attempts + 1, timeout=LOCKOUT_TIME)
         # Security Logging And Alerting Failuers - FIX: logger.warning("Failed login attempt for user '%s'", username)
         return render(request, 'blogs/login.html', {'error': 'Invalid username or password'})
         
